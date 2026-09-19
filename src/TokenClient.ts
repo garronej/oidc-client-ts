@@ -92,7 +92,10 @@ export class TokenClient {
 
         const params = new URLSearchParams({ grant_type, redirect_uri });
         for (const [key, value] of Object.entries(args)) {
-            if (value != null) {
+            if (Array.isArray(value)) {
+                value.forEach(param => params.append(key, param));
+            }
+            else if (value != null) {
                 params.set(key, value);
             }
         }

@@ -335,7 +335,6 @@ export interface OidcClientSettings {
     dpop?: DPoPSettings | undefined; /** oidc-spa addition */
     extraHeaders?: Record<string, ExtraHeader>; /** oidc-spa addition */
     extraQueryParams?: Record<string, string | number | boolean>; /** oidc-spa addition */
-    // (undocumented)
     extraTokenParams?: Record<string, unknown>; /** oidc-spa addition */
     fetchRequestCredentials?: RequestCredentials; /** oidc-spa addition */
     filterProtocolClaims?: boolean | string[]; /** oidc-spa addition */

@@ -113,6 +113,7 @@ export interface OidcClientSettings {
      */
     extraQueryParams?: Record<string, string | number | boolean>;
 
+    /** Additional token request parameters. Array values are sent as repeated form fields. */
     extraTokenParams?: Record<string, unknown>;
 
     /**
