@@ -142,6 +142,7 @@ export interface OidcClientSettings {
 
     /**
      * Only scopes in this list will be passed in the token refresh request.
+     * By default, scope is omitted from refresh requests to retain the original grant.
      */
     refreshTokenAllowedScope?: string | undefined;
 

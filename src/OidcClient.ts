@@ -244,13 +244,11 @@ export class OidcClient {
     }: UseRefreshTokenArgs): Promise<SigninResponse> {
         const logger = this._logger.create("useRefreshToken");
 
-        // https://github.com/authts/oidc-client-ts/issues/695
-        // In some cases (e.g. AzureAD), not all granted scopes are allowed on token refresh requests.
-        // Therefore, we filter all granted scopes by a list of allowable scopes.
+        // Omit scope by default to retain the original grant (RFC 6749 section 6).
+        // The token response's scope may omit granted scopes, so replaying it can downscope the grant.
+        // Only filter scopes when the caller explicitly configures a refresh scope restriction.
         let scope;
-        if (this.settings.refreshTokenAllowedScope === undefined) {
-            scope = state.scope;
-        } else {
+        if (this.settings.refreshTokenAllowedScope !== undefined) {
             const allowableScopes = this.settings.refreshTokenAllowedScope.split(" ");
             const providedScopes = state.scope?.split(" ") || [];
 
@@ -274,7 +272,6 @@ export class OidcClient {
         try {
             result = await this._tokenClient.exchangeRefreshToken({
                 refresh_token: state.refresh_token,
-                // provide the (possible filtered) scope list
                 scope,
                 redirect_uri,
                 resource,
@@ -287,7 +284,6 @@ export class OidcClient {
                 extraHeaders!["DPoP"] = await this.getDpopProof(this.settings.dpop.store, err.nonce);
                 result = await this._tokenClient.exchangeRefreshToken({
                     refresh_token: state.refresh_token,
-                    // provide the (possible filtered) scope list
                     scope,
                     redirect_uri,
                     resource,
@@ -313,9 +309,8 @@ export class OidcClient {
         logger.debug("validating response", response);
         await this._validator.validateRefreshResponse(response, {
             ...state,
-            // override the scope in the state handed over to the validator
-            // so it can set the granted scope to the requested scope in case none is included in the response
-            scope,
+            // If the response omits scope, retain the previous scope unless one was explicitly requested.
+            scope: typeof extraTokenParams?.scope === "string" ? extraTokenParams.scope : scope ?? state.scope,
         });
         return response;
     }
