@@ -14,7 +14,8 @@ const OidcScope = "openid";
 export class SigninResponse {
 
     public __oidc_spa_tokenResponse: Record<string, unknown> | undefined;
-    public __oidc_spa_localTimeWhenTokenIssued: number | undefined;
+    /** @see {@link User.__oidc_spa_localTimeWhenTokenIssued} */
+    public __oidc_spa_localTimeWhenTokenIssued: number | null | undefined;
 
     // props present in the initial callback response regardless of success
     public readonly state: string | null;

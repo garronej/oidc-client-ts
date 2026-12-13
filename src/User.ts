@@ -17,7 +17,8 @@ export type UserProfile = IdTokenClaims;
 export class User {
 
     public readonly __oidc_spa_tokenResponse: Record<string, unknown>;
-    public __oidc_spa_localTimeWhenTokenIssued: number;
+    /** Estimated local issue time, or null if a clock shift made the request timing unreliable. */
+    public __oidc_spa_localTimeWhenTokenIssued: number | null;
 
     /**
      * A JSON Web Token (JWT). Only provided if `openid` scope was requested.
@@ -69,7 +70,7 @@ export class User {
         userState?: unknown;
         url_state?: string;
         __oidc_spa_tokenResponse: Record<string, unknown>;
-        __oidc_spa_localTimeWhenTokenIssued: number;
+        __oidc_spa_localTimeWhenTokenIssued: number | null;
     }) {
         this.id_token = args.id_token;
         this.session_state = args.session_state ?? null;

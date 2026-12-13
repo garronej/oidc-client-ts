@@ -604,7 +604,7 @@ export interface SigninRequestCreateArgs {
 export class SigninResponse {
     constructor(params: URLSearchParams);
     // (undocumented)
-    __oidc_spa_localTimeWhenTokenIssued: number | undefined;
+    __oidc_spa_localTimeWhenTokenIssued: number | null | undefined;
     // (undocumented)
     __oidc_spa_tokenResponse: Record<string, unknown> | undefined;
     // (undocumented)
@@ -813,10 +813,9 @@ export class User {
         userState?: unknown;
         url_state?: string;
         __oidc_spa_tokenResponse: Record<string, unknown>;
-        __oidc_spa_localTimeWhenTokenIssued: number;
+        __oidc_spa_localTimeWhenTokenIssued: number | null;
     });
-    // (undocumented)
-    __oidc_spa_localTimeWhenTokenIssued: number;
+    __oidc_spa_localTimeWhenTokenIssued: number | null;
     // (undocumented)
     readonly __oidc_spa_tokenResponse: Record<string, unknown>;
     access_token: string;

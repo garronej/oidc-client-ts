@@ -46,7 +46,28 @@ export interface ExchangeRefreshTokenArgs {
  * @internal
  */
 // NOTE: oidc-spa addition
-export const localTimeByResponse = new WeakMap<Record<string, unknown>, number>();
+export const localTimeByResponse = new WeakMap<Record<string, unknown>, number | null>();
+
+function createGetLocalTimeWhenTokenIssued(): () => number | null {
+    const wallTimeBefore = Date.now();
+    const monotonicTimeBefore = performance.now();
+
+    return () => {
+        const wallTimeAfter = Date.now();
+        const monotonicTimeAfter = performance.now();
+        const elapsedWallTime = wallTimeAfter - wallTimeBefore;
+        const elapsedMonotonicTime = monotonicTimeAfter - monotonicTimeBefore;
+
+        // A clock adjustment or sleep with a paused monotonic clock makes the midpoint uncertain.
+        // Preserve the successful exchange, but let oidc-spa obtain a fresh time estimate.
+        const CLOCK_SHIFT_TOLERANCE_MS = 1_000;
+        if (Math.abs(elapsedWallTime - elapsedMonotonicTime) > CLOCK_SHIFT_TOLERANCE_MS) {
+            return null;
+        }
+
+        return Math.floor(wallTimeAfter - elapsedMonotonicTime / 2);
+    };
+}
 
 /**
  * @internal
@@ -119,7 +140,7 @@ export class TokenClient {
         const url = await this._metadataService.getTokenEndpoint(false);
         logger.debug("got token endpoint");
 
-        const timeBefore= Date.now();
+        const getLocalTimeWhenTokenIssued = createGetLocalTimeWhenTokenIssued();
         const response = await this._jsonService.postForm(url, {
             body: params,
             basicAuth,
@@ -127,8 +148,7 @@ export class TokenClient {
             initCredentials: this._settings.fetchRequestCredentials,
             extraHeaders,
         });
-        const timeAfter = Date.now();
-        localTimeByResponse.set(response, Math.floor((timeBefore + timeAfter)/2));
+        localTimeByResponse.set(response, getLocalTimeWhenTokenIssued());
 
         logger.debug("got response");
 
@@ -185,10 +205,9 @@ export class TokenClient {
         const url = await this._metadataService.getTokenEndpoint(false);
         logger.debug("got token endpoint");
 
-        const timeBefore= Date.now();
+        const getLocalTimeWhenTokenIssued = createGetLocalTimeWhenTokenIssued();
         const response = await this._jsonService.postForm(url, { body: params, basicAuth, timeoutInSeconds, initCredentials: this._settings.fetchRequestCredentials, extraHeaders });
-        const timeAfter = Date.now();
-        localTimeByResponse.set(response, Math.floor((timeBefore + timeAfter)/2));
+        localTimeByResponse.set(response, getLocalTimeWhenTokenIssued());
         logger.debug("got response");
 
         return response;
